@@ -154,7 +154,7 @@ spec:
 
                         envFrom:
                           - configMapRef:
-                                name: finance
+                                name: finance-env
 
                         command:
                           - /app/update-agent
