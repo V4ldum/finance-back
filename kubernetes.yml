@@ -95,6 +95,13 @@ spec:
                   - configMapRef:
                         name: finance-env
 
+                securityContext:
+                    allowPrivilegeEscalation: false
+                    runAsNonRoot: true
+                    readOnlyRootFilesystem: true
+                    capabilities:
+                        drop: ["ALL"]
+
                 # Test every 1s for 30s
                 # Some migrations can take a while and we want to make sure they are finished before considering the pod won't start properly
                 startupProbe:
@@ -122,6 +129,10 @@ spec:
                 hostPath:
                     path: /root/db/finance
                     type: Directory
+              - name: tmp
+                emptyDir:
+                    medium: Memory
+                    sizeLimit: 1Mi
 
 ---
 apiVersion: batch/v1
@@ -159,6 +170,13 @@ spec:
                         command:
                           - /app/update-agent
 
+                        securityContext:
+                            allowPrivilegeEscalation: false
+                            runAsNonRoot: true
+                            readOnlyRootFilesystem: true
+                            capabilities:
+                                drop: ["ALL"]
+
                         volumeMounts:
                           - mountPath: /app/db
                             name: db
@@ -168,3 +186,7 @@ spec:
                         hostPath:
                             path: /root/db/finance
                             type: Directory
+                      - name: tmp
+                        emptyDir:
+                            medium: Memory
+                            sizeLimit: 1Mi
