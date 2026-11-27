@@ -74,9 +74,9 @@ async fn update_cash_asset_(
     asset_id: i64,
     cash_asset: &UpdateCashAsset,
 ) -> Result<u64> {
-    let cash_asset_name = cash_asset.name.as_ref().map(|n| n.as_ref());
-    let cash_asset_possessed = cash_asset.possessed.as_ref().map(|p| p.as_ref());
-    let cash_asset_unit_value = cash_asset.unit_value.as_ref().map(|v| v.as_ref());
+    let cash_asset_name = cash_asset.name.as_ref().map(AsRef::as_ref);
+    let cash_asset_possessed = cash_asset.possessed.as_ref().map(AsRef::as_ref);
+    let cash_asset_unit_value = cash_asset.unit_value.as_ref().map(AsRef::as_ref);
 
     // COALESCE writes the first non-null argument in the pair
     let result = sqlx::query!(

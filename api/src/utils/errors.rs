@@ -51,18 +51,12 @@ pub(crate) fn error_response(status: StatusCode, reason: impl Into<String>) -> R
 pub(crate) fn error_chain_fmt(e: &impl std::error::Error, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
     write!(f, "{e}")?;
 
-    let mut current = e.source();
-    let mut level = 0;
-
-    if current.is_some() {
+    if e.source().is_some() {
         write!(f, "\n\nCaused by:")?;
     }
 
-    while let Some(cause) = current {
+    for (level, cause) in std::iter::successors(e.source(), |&cause| cause.source()).enumerate() {
         write!(f, "\n\t{level}: {cause}")?;
-
-        current = cause.source();
-        level += 1;
     }
 
     Ok(())

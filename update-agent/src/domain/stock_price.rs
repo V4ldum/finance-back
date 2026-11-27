@@ -33,7 +33,7 @@ impl SP500Price {
             .indicators
             .quote
             .iter()
-            .find_map(|quote| quote.close.iter().copied().rfind(|item| item.is_some())?)
+            .find_map(|quote| quote.close.iter().copied().rfind(Option::is_some)?)
     }
 }
 

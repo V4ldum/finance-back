@@ -75,11 +75,11 @@ pub(crate) async fn update_raw_asset(
 
 #[tracing::instrument(skip_all)]
 async fn update_raw_asset_(pool: &SqlitePool, user_id: i64, asset_id: i64, raw_asset: &UpdateRawAsset) -> Result<u64> {
-    let raw_asset_name = raw_asset.name.as_ref().map(|n| n.as_ref());
-    let raw_asset_possessed = raw_asset.possessed.as_ref().map(|p| p.as_ref());
-    let raw_asset_unit_weight = raw_asset.unit_weight.as_ref().map(|w| w.as_ref());
-    let raw_asset_composition = raw_asset.composition.as_ref().map(|c| c.as_ref());
-    let raw_asset_purity = raw_asset.purity.as_ref().map(|p| p.as_ref());
+    let raw_asset_name = raw_asset.name.as_ref().map(AsRef::as_ref);
+    let raw_asset_possessed = raw_asset.possessed.as_ref().map(AsRef::as_ref);
+    let raw_asset_unit_weight = raw_asset.unit_weight.as_ref().map(AsRef::as_ref);
+    let raw_asset_composition = raw_asset.composition.as_ref().map(AsRef::as_ref);
+    let raw_asset_purity = raw_asset.purity.as_ref().map(AsRef::as_ref);
 
     // COALESCE writes the first non-null argument in the pair
     let result = sqlx::query!(

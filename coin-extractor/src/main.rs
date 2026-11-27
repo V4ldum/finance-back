@@ -4,7 +4,7 @@ use std::process::exit;
 use coin_extractor::program_parameters::ProgramParameters;
 use coin_extractor::run;
 
-use anyhow::{Context, Result};
+use anyhow::{bail, Context, Result};
 use secrecy::SecretString;
 use sqlx::migrate::MigrateDatabase;
 use sqlx::{Connection, Sqlite, SqliteConnection};
@@ -27,10 +27,12 @@ async fn main() -> Result<()> {
         exit(1);
     };
 
-    assert!(
-        Sqlite::database_exists(&database_url).await.unwrap_or(false),
-        "Database not found"
-    );
+    if !Sqlite::database_exists(&database_url)
+        .await
+        .context("Failed to check database")?
+    {
+        bail!("Database not found")
+    }
 
     let db = SqliteConnection::connect(&database_url).await?;
 

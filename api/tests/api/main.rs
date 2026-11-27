@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 use sqlx::SqlitePool;
 
 use crate::{coins::insert_coin_with_name, helpers::spawn_app};

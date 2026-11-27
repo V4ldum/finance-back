@@ -64,7 +64,7 @@ mod tests {
         proptest::collection::vec(any::<char>(), 1..=256)
             .prop_map(|chars| chars.into_iter().collect::<String>())
             .prop_filter("not whitespace-only", |s| !s.trim().is_empty())
-            .prop_filter("contains alphanumeric", |s| s.chars().any(|c| c.is_alphanumeric()))
+            .prop_filter("contains alphanumeric", |s| s.chars().any(char::is_alphanumeric))
     }
 
     proptest! {

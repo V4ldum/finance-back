@@ -85,19 +85,15 @@ impl<'de> Deserialize<'de> for CoinQueryComposition {
                 // be the purity (formatted as follows: XXX,X‰).
                 // There can be additional part after than, we don't care about them
                 let parts: Vec<_> = text.split_whitespace().collect();
-                if parts.len() < 2 {
+                let [composition, _, ..] = parts.as_slice() else {
                     return Err(serde::de::Error::invalid_length(parts.len(), &"2+ parts expected"));
-                }
+                };
 
                 // Get metal & purity
-                let composition = parts[0].to_owned();
-                let mut purity = parts
+                let purity = parts
                     .iter()
-                    .copied()
-                    .find(|e| e.ends_with('‰'))
-                    .ok_or_else(|| serde::de::Error::custom("the char ‰ was expected"))?
-                    .to_owned();
-                purity.pop().expect("purity should not be empty"); // Remove the ‰ sign to parse it to int
+                    .find_map(|e| e.strip_suffix('‰'))
+                    .ok_or_else(|| serde::de::Error::custom("the char ‰ was expected"))?;
 
                 // Parse it first to float in case there is a comma, multiply it by 10 then hard cast it to i32
                 let purity: f32 = purity
@@ -110,7 +106,7 @@ impl<'de> Deserialize<'de> for CoinQueryComposition {
 
                 Ok(CoinQueryComposition {
                     //text,
-                    composition: match composition.as_str() {
+                    composition: match *composition {
                         "Or" => "GOLD",
                         "Argent" => "SILVER",
                         _ => return Err(serde::de::Error::custom("Unexpected composition")),
